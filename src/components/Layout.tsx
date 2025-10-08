@@ -23,8 +23,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  
   const { theme, setTheme } = useTheme();
-  const { stats } = useDatabase();
+  
+  // Safely get database data with fallback
+  let stats = null;
+  try {
+    const database = useDatabase();
+    stats = database.stats;
+  } catch (error) {
+    console.warn('Layout: Database hook failed, using fallback:', error);
+    stats = { cardsStudiedToday: 0, studyTimeToday: 0, streakDays: 0 };
+  }
 
   const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: Home },
@@ -188,7 +198,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
         {/* Page content */}
         <main className="min-h-[calc(100vh-73px)]">
-          <Outlet />
+          {children}
         </main>
       </div>
     </div>
